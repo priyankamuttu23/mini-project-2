@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Support Ticket System</title>
+
+<style>
+    body{
+        font-family: Arial, sans-serif;
+        background:#f4f4f4;
+        margin:0;
+        padding:20px;
+    }
+
+    .container{
+        max-width:900px;
+        margin:auto;
+        background:white;
+        padding:20px;
+        border-radius:10px;
+        box-shadow:0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h1{
+        text-align:center;
+        color:#333;
+    }
+
+    input, textarea, select{
+        width:100%;
+        padding:10px;
+        margin:8px 0;
+        border:1px solid #ccc;
+        border-radius:5px;
+    }
+
+    button{
+        background:#007bff;
+        color:white;
+        border:none;
+        padding:10px 15px;
+        cursor:pointer;
+        border-radius:5px;
+    }
+
+    button:hover{
+        background:#0056b3;
+    }
+
+    .ticket{
+        border-left:5px solid #007bff;
+        background:#fafafa;
+        padding:15px;
+        margin-top:15px;
+        border-radius:5px;
+    }
+
+    .high{
+        border-left-color:red;
+    }
+
+    .medium{
+        border-left-color:orange;
+    }
+
+    .low{
+        border-left-color:green;
+    }
+
+    .status{
+        font-weight:bold;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Tech Support Ticket System</h1>
+
+    <input type="text" id="title" placeholder="Issue Title">
+
+    <textarea id="description" rows="4" placeholder="Describe the issue"></textarea>
+
+    <select id="priority">
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+    </select>
+
+    <button onclick="addTicket()">Create Ticket</button>
+
+    <hr>
+
+    <h3>Filter by Priority</h3>
+
+    <select id="filter" onchange="displayTickets()">
+        <option value="All">All</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+    </select>
+
+    <div id="ticketList"></div>
+</div>
+
+<script>
+let tickets = [];
+
+function addTicket() {
+    let title = document.getElementById("title").value;
+    let description = document.getElementById("description").value;
+    let priority = document.getElementById("priority").value;
+
+    if(title === "" || description === ""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    tickets.push({
+        id: Date.now(),
+        title,
+        description,
+        priority,
+        status: "Open"
+    });
+
+    document.getElementById("title").value = "";
+    document.getElementById("description").value = "";
+
+    displayTickets();
+}
+
+function changeStatus(id){
+    tickets = tickets.map(ticket => {
+        if(ticket.id === id){
+            if(ticket.status === "Open"){
+                ticket.status = "In-Progress";
+            }
+            else if(ticket.status === "In-Progress"){
+                ticket.status = "Closed";
+            }
+        }
+        return ticket;
+    });
+
+    displayTickets();
+}
+
+function displayTickets(){
+    const filter = document.getElementById("filter").value;
+    const ticketList = document.getElementById("ticketList");
+
+    ticketList.innerHTML = "";
+
+    const filteredTickets = filter === "All"
+        ? tickets
+        : tickets.filter(ticket => ticket.priority === filter);
+
+    filteredTickets.forEach(ticket => {
+
+        let priorityClass = ticket.priority.toLowerCase();
+
+        ticketList.innerHTML += `
+        <div class="ticket ${priorityClass}">
+            <h3>${ticket.title}</h3>
+            <p>${ticket.description}</p>
+
+            <p><strong>Priority:</strong> ${ticket.priority}</p>
+
+            <p class="status">
+                <strong>Status:</strong> ${ticket.status}
+            </p>
+
+            ${
+                ticket.status !== "Closed"
+                ? `<button onclick="changeStatus(${ticket.id})">
+                    Update Status
+                   </button>`
+                : ""
+            }
+        </div>
+        `;
+    });
+}
+</script>
+
+</body>
+</html>
